@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Zyra Bot Dashboard</title>
+</head>
+<body>
+
+<h1>Zyra WhatsApp Bot</h1>
+
+<input id="message" placeholder="Type message">
+
+<button onclick="sendMessage()">
+Send
+</button>
+
+<p id="reply"></p>
+
+<script>
+
+async function sendMessage() {
+
+  const message =
+  document.getElementById("message").value;
+
+  const response = await fetch(
+    "http://localhost:3000/chat",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message
+      })
+    }
+  );
+
+  const data = await response.json();
+
+  document.getElementById("reply")
+  .innerText = data.bot;
+
+}
+
+</script>
+
+</body>
+</html>
