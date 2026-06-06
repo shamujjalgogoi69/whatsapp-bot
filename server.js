@@ -40,3 +40,19 @@ app.post("/reset",(req,res)=>{const{sessionId="default"}=req.body;sessions[sessi
 app.get("/health",(_,res)=>res.json({status:"ok"}));
 const PORT = process.env.PORT||3000;
 app.listen(PORT,function(){console.log("Zyra Bot running on http://localhost:"+PORT);});
+
+const twilio = require('twilio');
+app.use(require('express').urlencoded({extended: false}));
+app.post('/whatsapp', async (req, res) => {
+  const incomingMsg = req.body.Body;
+  const from = req.body.From;
+  if(!sessions[from]) sessions[from] = {history:[], urgentFlagged:false};
+  const session = sessions[from];
+  const botReply = await callGroq(incomingMsg, session.history);
+  session.history.push({role:'user', content:incomingMsg});
+  session.history.push({role:'assistant', content:botReply});
+  const twiml = new twilio.twiml.MessagingResponse();
+  twiml.message(botReply);
+  res.type('text/xml');
+  res.send(twiml.toString());
+});
